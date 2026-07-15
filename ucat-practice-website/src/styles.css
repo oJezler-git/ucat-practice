@@ -1,0 +1,840 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas:       #0e0d0b;
+  --color-soft:         #151b18;
+  --color-surface-1:    #1a221f;
+  --color-surface-2:    #222c28;
+  --color-surface-3:    #2b3732;
+  --color-subtle:       #34403a;
+  --color-strong:       #516159;
+  --color-primary:      #eef2ec;
+  --color-secondary:    #d5ddd6;
+  --color-muted:        #97a59d;
+  --color-accent:       #9ab27c;
+  --color-accent-strong:#bed0a3;
+  --color-accent-soft:  #283326;
+  --color-success-soft: #1b2520;
+  --color-success:      #49614f;
+  --color-success-text: #87ddb2;
+  --color-danger-soft:  #372825;
+  --color-danger:       #815f58;
+  --color-danger-text:  #f39cb1;
+  --color-warning-soft: #3b3525;
+  --color-warning:      #8b7c52;
+  --color-amber:        #e4ba73;
+  --color-amber-soft:   #332914;
+}
+
+:root {
+  --font-sans: "Manrope", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-hand: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  font-weight: 400;
+  color: var(--color-primary);
+  background: var(--color-canvas);
+  color-scheme: dark;
+
+  /* Aliases — keep existing styles.css rules working */
+  --bg-canvas:      var(--color-canvas);
+  --bg-soft:        var(--color-soft);
+  --surface-1:      var(--color-surface-1);
+  --surface-2:      var(--color-surface-2);
+  --surface-3:      var(--color-surface-3);
+  --border-subtle:  var(--color-subtle);
+  --border-strong:  var(--color-strong);
+  --text-primary:   var(--color-primary);
+  --text-secondary: var(--color-secondary);
+  --text-muted:     var(--color-muted);
+  --accent:         var(--color-accent);
+  --accent-strong:  var(--color-accent-strong);
+  --accent-soft:    var(--color-accent-soft);
+  --success-soft:   var(--color-success-soft);
+  --success-border: var(--color-success);
+  --danger-soft:    var(--color-danger-soft);
+  --danger-border:  var(--color-danger);
+  --danger-text:    var(--color-danger-text);
+  --warning-soft:   var(--color-warning-soft);
+  --warning-border: var(--color-warning);
+  --amber:          var(--color-amber);
+  --amber-soft:     var(--color-amber-soft);
+  --motion-smooth: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-snappy: cubic-bezier(0.2, 0.85, 0.28, 1);
+  --motion-soft-shadow: 0 10px 26px rgb(0 0 0 / 0.24);
+  --motion-lift-shadow: 0 18px 34px rgb(0 0 0 / 0.3);
+}
+
+:root[data-theme="light"] {
+  --color-canvas:       #e7d9b8;
+  --color-soft:         #eef1ee;
+  --color-surface-1:    #e6ebe6;
+  --color-surface-2:    #dce3dc;
+  --color-surface-3:    #d0d9d0;
+  --color-subtle:       #b8c4b8;
+  --color-strong:       #8a9e8a;
+  --color-primary:      #1a211a;
+  --color-secondary:    #364036;
+  --color-muted:        #5c6e5c;
+  --color-accent:       #4a7c2f;
+  --color-accent-strong:#3a6222;
+  --color-accent-soft:  #d4e8c4;
+  --color-success-soft: #d8f0e0;
+  --color-success:      #4a8a5a;
+  --color-success-text: #1a5a2a;
+  --color-danger-soft:  #fce8e8;
+  --color-danger:       #c05050;
+  --color-danger-text:  #8a1a1a;
+  --color-warning-soft: #fef3d8;
+  --color-warning:      #b07820;
+  --color-amber:        #8a5a00;
+  --color-amber-soft:   #fde9a8;
+  color-scheme: light;
+  --motion-soft-shadow: 0 10px 26px rgb(0 0 0 / 0.08);
+  --motion-lift-shadow: 0 18px 34px rgb(0 0 0 / 0.12);
+}
+
+:root[data-font-preset="premium"] {
+  --font-sans: "Manrope", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-font-preset="readable"] {
+  --font-sans: "Atkinson Hyperlegible Next", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "IBM Plex Sans", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-font-preset="modern"] {
+  --font-sans: "Outfit", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-font-preset="technical"] {
+  --font-sans: "IBM Plex Sans", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "IBM Plex Sans", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-font-preset="inter"] {
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-font-preset="monospace"] {
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+html, body {
+  overscroll-behavior-y: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11" 1, "ss01" 1;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Single fixed decorative layer: corner glows painted over a faint dot grain.
+   Merged from two pseudo-elements into one to halve the full-viewport compositor
+   layers / paint passes. The dot grid's old element opacity (0.02) is baked into
+   its colour alpha (0.55 x 0.02 ~= 0.011) so it can share this background stack.
+   First-listed layers paint on top, so glows precede the grain (original order).
+   Corner glows derive from --sk-accent so they follow the light/dark axis AND the
+   data-color-theme hue (the old hardcoded greens were vestigial flat-era colour
+   the canvas-warming pass missed). Kept subtle + asymmetric so it reads as a
+   gentle vignette, not two hotspots. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 14% -10%, color-mix(in srgb, var(--sk-accent) 10%, transparent) 0, transparent 34%),
+    radial-gradient(circle at 86% 112%, color-mix(in srgb, var(--sk-accent) 6%, transparent) 0, transparent 40%),
+    radial-gradient(rgb(255 255 255 / 0.011) 0.5px, transparent 0.5px);
+  background-size: auto, auto, 4px 4px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  transition: transform 180ms var(--motion-snappy), color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 220ms ease;
+}
+
+input,
+select {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+input:hover,
+select:hover {
+  border-color: var(--border-strong);
+}
+
+input:focus-visible,
+select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(154 178 124 / 0.2);
+}
+
+strong {
+  color: var(--color-primary);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-family: var(--font-display);
+  letter-spacing: -0.028em;
+}
+
+p {
+  max-width: 66ch;
+}
+
+} /* end @layer base */
+
+:focus-visible {
+  outline: 2px solid #c5dc9b;
+  outline-offset: 2px;
+}
+
+.app-main {
+  position: relative;
+  z-index: 1;
+}
+
+.page-shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.25rem 1rem 3rem;
+  animation: page-enter 460ms var(--motion-smooth) both;
+}
+
+.page-shell > * {
+  animation: fade-up 460ms var(--motion-smooth) both;
+}
+
+.page-shell > :nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.page-shell > :nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.page-shell > :nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.page-shell > :nth-child(4) {
+  animation-delay: 190ms;
+}
+
+.page-shell > :nth-child(5) {
+  animation-delay: 240ms;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.page-title {
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  margin: 0;
+}
+
+.page-subtitle {
+  margin: 0.35rem 0 1.75rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* .page-subtitle::before {
+  content: '"';
+  position: absolute;
+  left: -0.3rem;
+  top: -1.2rem;
+  font-size: 3.5rem;
+  line-height: 1;
+  color: rgb(255 255 255 / 0.12);
+  font-family: var(--font-display);
+  font-weight: 700;
+} */
+
+.card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.9rem;
+  background: var(--surface-1);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.16);
+  transition: transform 220ms var(--motion-smooth), box-shadow 220ms var(--motion-smooth), border-color 220ms ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgb(0 0 0 / 0.26);
+  border-color: var(--border-strong);
+}
+
+.card-muted {
+  background: var(--surface-2);
+}
+
+/*
+ * The visible track/fill/thumb for this slider are plain positioned divs (see
+ * practice-setup), not the native range-input chrome — browsers don't agree on
+ * where a styled ::-webkit-slider-thumb / ::-moz-range-thumb actually sits
+ * relative to the track (box-sizing, OS theme, DPI all shift it slightly),
+ * which made tick marks drift out of alignment with the real thumb. The native
+ * input here is fully transparent and only exists to capture pointer/keyboard
+ * interaction and remain a real, accessible form control.
+ */
+.range-slider-native {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.range-slider-native::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+}
+
+.range-slider-native::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  padding: 0.45rem 0.7rem;
+  background: var(--accent-strong);
+  color: #f7fbff;
+  border-radius: 0.5rem;
+  transform: translateY(-150%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Nav styles live in ./styles/nav.css (imported below) — the block that used to
+   be duplicated here has been removed. It was a stale copy: its absolute-
+   positioned `.nav-time` leaked `position:absolute` past nav.css's updated rule
+   (which no longer sets position), pushing the countdown chip off-screen where
+   `.nav-shell { overflow:hidden }` clipped it. */
+
+.panel {
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--surface-1);
+  box-shadow: var(--motion-soft-shadow);
+  padding: 1.5rem;
+  transition: transform 220ms var(--motion-smooth), box-shadow 220ms var(--motion-smooth), border-color 220ms ease;
+}
+
+.panel:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--motion-lift-shadow);
+  border-color: var(--border-strong);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border-radius: 0.65rem;
+  background: var(--accent);
+  color: #182111;
+  font-weight: 600;
+  border: 1px solid rgb(230 232 227 / 0.45);
+  box-shadow: 0 6px 18px rgb(11 13 8 / 0.35);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+
+/* Custom max-width overrides (wider than Tailwind defaults) */
+.max-w-2xl { max-width: 62rem; }
+.max-w-3xl { max-width: 72rem; }
+.max-w-4xl { max-width: 82rem; }
+
+/* divide-subtle alias: Tailwind v4 does not generate divide-{color} from @theme tokens */
+.divide-gray-100 > * + *,
+.divide-subtle > * + * {
+  border-top-color: var(--border-subtle);
+}
+
+/* Custom dark-theme shadows */
+.shadow {
+  box-shadow:
+    0 1px 1px rgb(8 10 6 / 0.25),
+    0 10px 24px rgb(11 13 8 / 0.34);
+}
+
+.shadow-xl {
+  box-shadow:
+    0 1px 1px rgb(8 10 6 / 0.22),
+    0 20px 48px rgb(11 13 8 / 0.42);
+}
+
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes pulse-in {
+  0% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Loading / Storage Overlay */
+.fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.overlay-card {
+  width: 100%;
+  max-width: 22rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+  box-shadow: 0 24px 56px rgb(0 0 0 / 0.45);
+}
+
+.overlay-card-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.overlay-divider {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 1.25rem 0;
+}
+
+/* Loading progress bar */
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.progress-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.progress-pct {
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.progress-track {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.25);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 500ms ease-out;
+}
+
+.pack-info {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.pack-info-name {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.pack-info-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.loading-status {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+
+@import "./styles/nav.css";
+@import "./styles/zoom.css";
+@import "./styles/drawing.css";
+@import "./styles/question-bank.css";
+@import "./styles/session.css";
+@import "./styles/page-footer.css";
+@import "./styles/settings.css";
+@import "./styles/offline.css";
+@import "./styles/ask-claude.css";
+@import "./styles/progress.css";
+@import "./styles/score-viz.css";
+@import "./styles/history.css";
+@import "./styles/score-reference.css";
+@import "./styles/revision-docs.css";
+
+/* Skeuomorphic redesign — shared tokens first, then per-surface consumers.
+   nav-skeuo.css must follow nav.css (above) so its overrides win. */
+@import "./styles/skeuo-tokens.css";
+@import "./styles/home-skeuo.css";
+@import "./styles/nav-skeuo.css";
+@import "./styles/drawing-skeuo.css";
+@import "./styles/practice-setup-skeuo.css";
+@import "./styles/results-skeuo.css";
+@import "./styles/progress-skeuo.css";
+@import "./styles/history-skeuo.css";
+@import "./styles/revision-skeuo.css";
+@import "./styles/score-reference-skeuo.css";
+@import "./styles/settings-skeuo.css";
+@import "./styles/misc-skeuo.css";
+@import "./styles/segmented-control.css";
+
+/* Plain skin — flat override layer, gated on :root[data-skin="plain"]. Imported
+ * LAST so it wins the cascade over every *-skeuo.css. Inert until the attribute
+ * is present (default is skeuo). */
+@import "./styles/plain-skin.css";
+
+.route-loading {
+  min-height: 60vh;
+}
+
+.rev-mdx-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1.6rem;
+}
+
+.rev-skel-line {
+  height: 0.95rem;
+  width: 100%;
+  border-radius: 6px;
+  /* slate-400 at low alpha reads correctly on both the dark and light themes */
+  background-color: rgba(148, 163, 184, 0.16);
+  background-image: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.08) 25%,
+    rgba(148, 163, 184, 0.24) 37%,
+    rgba(148, 163, 184, 0.08) 63%
+  );
+  background-size: 400% 100%;
+  animation: rev-skel-shimmer 1.4s ease infinite;
+}
+
+.rev-skel-line--head {
+  height: 1.6rem;
+  width: 45%;
+  margin-top: 0.6rem;
+}
+
+.rev-skel-line--short {
+  width: 62%;
+}
+
+@keyframes rev-skel-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rev-skel-line {
+    animation: none;
+  }
+}
+
+.rev-mdx-enter {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Each direct child of the guide cascades in on its own, staggered by
+   position, rather than the whole subtree fading in as one flat block.
+   Capped at 10 steps so very long guides don't accumulate an absurd total
+   delay — everything past that fires together at the max delay. */
+.rev-mdx-enter > * {
+  opacity: 0;
+  animation: rev-mdx-block-in 380ms var(--motion-smooth) both;
+}
+
+.rev-mdx-enter > *:nth-child(1) { animation-delay: 40ms; }
+.rev-mdx-enter > *:nth-child(2) { animation-delay: 80ms; }
+.rev-mdx-enter > *:nth-child(3) { animation-delay: 120ms; }
+.rev-mdx-enter > *:nth-child(4) { animation-delay: 160ms; }
+.rev-mdx-enter > *:nth-child(5) { animation-delay: 200ms; }
+.rev-mdx-enter > *:nth-child(6) { animation-delay: 240ms; }
+.rev-mdx-enter > *:nth-child(7) { animation-delay: 280ms; }
+.rev-mdx-enter > *:nth-child(8) { animation-delay: 320ms; }
+.rev-mdx-enter > *:nth-child(9) { animation-delay: 360ms; }
+.rev-mdx-enter > *:nth-child(10) { animation-delay: 400ms; }
+.rev-mdx-enter > *:nth-child(n+11) { animation-delay: 400ms; }
+
+@keyframes rev-mdx-block-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rev-mdx-enter > * {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Plays while the previous topic's guide is still on screen and a new one
+   has been requested — fades the whole (already-settled) block out as one
+   unit instead of it vanishing the instant the route changes. */
+.rev-mdx-enter.rev-mdx-exit {
+  animation: rev-mdx-exit-out 150ms ease-in both;
+}
+
+@keyframes rev-mdx-exit-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rev-mdx-enter.rev-mdx-exit {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Error boundary fallback */
+.error-boundary {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--bg-canvas);
+}
+
+.error-boundary__card {
+  max-width: 28rem;
+  width: 100%;
+  background: var(--surface-1);
+  border: 1px solid var(--danger-border);
+  border-radius: 1rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.error-boundary__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.error-boundary__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.error-boundary__desc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.error-boundary__message {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.error-boundary__actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.error-boundary__btn {
+  flex: 1;
+}
+
+.error-boundary__btn--secondary {
+  background: var(--surface-2);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}

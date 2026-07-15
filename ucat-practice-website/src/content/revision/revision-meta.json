@@ -1,0 +1,70 @@
+[
+  {
+    "path": "./topics/dm/overview.mdx",
+    "meta": {
+      "slug": "overview",
+      "module": "dm",
+      "title": "Decision Making Overview",
+      "subtitle": "Core habits for logic, probability, arguments, and Venn diagrams.",
+      "topicCode": "DM.1",
+      "estimatedMinutes": 4,
+      "order": 1,
+      "relatedQuestionFilters": {
+        "topics": [
+          "DM1. Logic and arguments"
+        ]
+      }
+    }
+  },
+  {
+    "path": "./topics/qr/overview.mdx",
+    "meta": {
+      "slug": "overview",
+      "module": "qr",
+      "title": "Quantitative Reasoning Overview",
+      "subtitle": "Fast arithmetic, estimation, and table-reading habits.",
+      "topicCode": "QR.1",
+      "estimatedMinutes": 4,
+      "order": 1,
+      "relatedQuestionFilters": {
+        "topics": [
+          "QR1. Arithmetic and rates"
+        ]
+      }
+    }
+  },
+  {
+    "path": "./topics/sjt/overview.mdx",
+    "meta": {
+      "slug": "overview",
+      "module": "sjt",
+      "title": "Situational Judgement Overview",
+      "subtitle": "Principles for patient safety, professionalism, and response ranking.",
+      "topicCode": "SJT.1",
+      "estimatedMinutes": 4,
+      "order": 1,
+      "relatedQuestionFilters": {
+        "topics": [
+          "SJT1. Professional judgement"
+        ]
+      }
+    }
+  },
+  {
+    "path": "./topics/vr/overview.mdx",
+    "meta": {
+      "slug": "overview",
+      "module": "vr",
+      "title": "Verbal Reasoning Overview",
+      "subtitle": "A compact strategy sheet for passages, inference, and timing.",
+      "topicCode": "VR.1",
+      "estimatedMinutes": 4,
+      "order": 1,
+      "relatedQuestionFilters": {
+        "topics": [
+          "VR1. Passage comprehension"
+        ]
+      }
+    }
+  }
+]

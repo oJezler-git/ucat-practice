@@ -1,0 +1,81 @@
+{
+  "file_name": "UCAT starter sample",
+  "questions": [
+    {
+      "id": "UCAT_SAMPLE_VR_01",
+      "text": "Passage: The clinic extended opening hours after patients reported difficulty booking appointments around work. Statement: The change was made because some patients struggled to attend during normal hours. Which option is best?",
+      "correctAnswer": "A",
+      "source": {
+        "paper": "UCAT starter sample",
+        "year": 2026,
+        "part": "Verbal Reasoning",
+        "subject": "Verbal Reasoning",
+        "page": 1
+      },
+      "classification": {
+        "primary_topic": "VR1. Passage Comprehension",
+        "secondary_topics": ["VR2. Inference"],
+        "confidence": 1,
+        "model_used": "seed",
+        "verified": true
+      }
+    },
+    {
+      "id": "UCAT_SAMPLE_DM_01",
+      "text": "All consultants in a rota work at least one weekend. Some weekend workers also cover emergency calls. Which conclusion follows? A All consultants cover emergency calls. B Some consultants may cover emergency calls. C No consultants cover emergency calls.",
+      "correctAnswer": "B",
+      "source": {
+        "paper": "UCAT starter sample",
+        "year": 2026,
+        "part": "Decision Making",
+        "subject": "Decision Making",
+        "page": 1
+      },
+      "classification": {
+        "primary_topic": "DM2. Syllogisms",
+        "secondary_topics": ["DM1. Logical Arguments"],
+        "confidence": 1,
+        "model_used": "seed",
+        "verified": true
+      }
+    },
+    {
+      "id": "UCAT_SAMPLE_QR_01",
+      "text": "A practice set has 36 questions. A student answers 27 correctly. What percentage did they answer correctly? A 65% B 70% C 75% D 80%",
+      "correctAnswer": "C",
+      "source": {
+        "paper": "UCAT starter sample",
+        "year": 2026,
+        "part": "Quantitative Reasoning",
+        "subject": "Quantitative Reasoning",
+        "page": 1
+      },
+      "classification": {
+        "primary_topic": "QR3. Multi-step Arithmetic",
+        "secondary_topics": ["QR4. Estimation"],
+        "confidence": 1,
+        "model_used": "seed",
+        "verified": true
+      }
+    },
+    {
+      "id": "UCAT_SAMPLE_SJT_01",
+      "text": "A student notices a colleague has entered patient details into the wrong record. What is the most appropriate response? A Ignore it. B Correct it quietly and tell nobody. C Raise it promptly according to local procedure. D Post about it online.",
+      "correctAnswer": "C",
+      "source": {
+        "paper": "UCAT starter sample",
+        "year": 2026,
+        "part": "Situational Judgement",
+        "subject": "Situational Judgement",
+        "page": 1
+      },
+      "classification": {
+        "primary_topic": "SJT2. Patient Safety",
+        "secondary_topics": ["SJT1. Professionalism"],
+        "confidence": 1,
+        "model_used": "seed",
+        "verified": true
+      }
+    }
+  ]
+}

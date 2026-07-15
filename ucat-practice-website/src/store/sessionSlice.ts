@@ -1,0 +1,554 @@
+import { useEffect, useMemo } from "react";
+import { create } from "zustand";
+import {
+  createInitialSessionState,
+  getCurrentQuestion,
+  hydrateSessionState,
+  reduceSessionState,
+} from "../engine/sessionEngine";
+import { scoreSession } from "../engine/scorer";
+import { createSessionTicker } from "../engine/timer";
+import { getQuestionsByIdsFromDb } from "../lib/questionStore";
+import {
+  excludeQuestionInDb,
+  getExcludedQuestionIdsFromDb,
+  refreshExcludedQuestionsStore,
+} from "../lib/excludedQuestionStore";
+import {
+  getAttemptsForSession,
+  getSessionById,
+  markSessionAbandoned,
+  markSessionCompleted,
+  saveSessionAttempts,
+  updateSessionQuestionIds,
+  upsertAttemptRecord,
+} from "../lib/sessionStore";
+import { recomputeAllStats } from "../lib/statsStore";
+import { analyseNsaaDuplicates } from "../lib/questionDedup";
+import { generateId } from "../lib/ids";
+import { normalizeResult } from "../engine/result";
+import type { SessionEngineState } from "../types/engine";
+import type { Attempt, Question, SelfMarkResult } from "../types/schema";
+
+function ensureAttempt(
+  state: SessionEngineState,
+  question: Question,
+  overrides: Partial<Attempt> = {},
+): Attempt {
+  const existing = state.responses[question.id];
+  const result = normalizeResult(overrides.result ?? existing?.result);
+
+  return {
+    id: overrides.id ?? existing?.id ?? generateId(),
+    question_id: question.id,
+    session_id: overrides.session_id ?? existing?.session_id ?? state.session?.id ?? "",
+    result,
+    time_ms: overrides.time_ms ?? existing?.time_ms ?? 0,
+    flagged: overrides.flagged ?? existing?.flagged ?? state.flagged.has(question.id),
+    timestamp: overrides.timestamp ?? Date.now(),
+  };
+}
+
+function commitQuestionElapsed(
+  state: SessionEngineState,
+): { nextState: SessionEngineState; committed?: Attempt } {
+  const question = getCurrentQuestion(state);
+  if (!question || state.questionElapsed <= 0) {
+    return { nextState: state };
+  }
+
+  const existing = state.responses[question.id];
+  const committed = ensureAttempt(state, question, {
+    time_ms: (existing?.time_ms ?? 0) + state.questionElapsed,
+    flagged: state.flagged.has(question.id),
+    timestamp: Date.now(),
+  });
+
+  return {
+    nextState: {
+      ...state,
+      questionElapsed: 0,
+      responses: {
+        ...state.responses,
+        [question.id]: committed,
+      },
+    },
+    committed,
+  };
+}
+
+function removeQuestionFromState(
+  state: SessionEngineState,
+  questionId: string,
+): SessionEngineState {
+  const nextQuestions = state.questions.filter((question) => question.id !== questionId);
+  const nextResponses = { ...state.responses };
+  const nextFlagged = new Set(state.flagged);
+
+  delete nextResponses[questionId];
+  nextFlagged.delete(questionId);
+
+  const nextCurrentIndex =
+    nextQuestions.length === 0
+      ? 0
+      : Math.min(state.currentIndex, nextQuestions.length - 1);
+
+  return {
+    ...state,
+    session: state.session
+      ? {
+          ...state.session,
+          config: {
+            ...state.session.config,
+            question_ids: nextQuestions.map((question) => question.id),
+            question_count: nextQuestions.length,
+          },
+        }
+      : null,
+    questions: nextQuestions,
+    currentIndex: nextCurrentIndex,
+    responses: nextResponses,
+    flagged: nextFlagged,
+    questionElapsed: 0,
+  };
+}
+
+interface SessionSlice extends SessionEngineState {
+  notFound: boolean;
+  load: (sessionId: string) => Promise<void>;
+  mark: (result: SelfMarkResult) => Promise<void>;
+  flag: () => Promise<void>;
+  skip: () => Promise<void>;
+  excludeCurrentQuestion: (allQuestions?: Question[]) => Promise<void>;
+  nav: (direction: "next" | "prev") => Promise<void>;
+  jumpTo: (index: number) => Promise<void>;
+  submit: () => Promise<void>;
+  quit: () => Promise<void>;
+  pause: () => Promise<void>;
+  tick: (elapsedMs: number) => Promise<void>;
+}
+
+export const useSessionSlice = create<SessionSlice>((set, get) => {
+// Guards against the submit persistence sequence running concurrently. submit()
+// can be triggered by the timer auto-submit, a manual submit, and the
+// exclude-last-question path; without this an in-flight submit could run twice.
+let submitting = false;
+return {
+  ...createInitialSessionState(),
+  notFound: false,
+  load: async (sessionId: string) => {
+    set({ ...createInitialSessionState(), notFound: false });
+    const session = await getSessionById(sessionId);
+    if (!session) {
+      set({ ...createInitialSessionState(), notFound: true });
+      return;
+    }
+
+    const [questions, attempts, excludedQuestionIds] = await Promise.all([
+      getQuestionsByIdsFromDb(session.config.question_ids),
+      getAttemptsForSession(sessionId),
+      getExcludedQuestionIdsFromDb(),
+    ]);
+
+    const includedQuestions = questions.filter(
+      (question) => !excludedQuestionIds.has(question.id),
+    );
+    const includedAttempts = attempts.filter(
+      (attempt) => !excludedQuestionIds.has(attempt.question_id),
+    );
+
+    const hydratedSession =
+      includedQuestions.length === session.config.question_ids.length
+        ? session
+        : {
+            ...session,
+            config: {
+              ...session.config,
+              question_ids: includedQuestions.map((question) => question.id),
+              question_count: includedQuestions.length,
+            },
+          };
+
+    if (includedQuestions.length !== session.config.question_ids.length) {
+      await updateSessionQuestionIds(
+        session.id,
+        includedQuestions.map((question) => question.id),
+      );
+    }
+
+    set(hydrateSessionState(hydratedSession, includedQuestions, includedAttempts));
+  },
+  mark: async (result: SelfMarkResult) => {
+    const state = get();
+    const question = getCurrentQuestion(state);
+    if (!state.session || !question || state.status !== "active") {
+      return;
+    }
+
+    const reduced = reduceSessionState(state, {
+      type: "MARK",
+      question_id: question.id,
+      result,
+    });
+    const attempt = ensureAttempt(reduced, question, {
+      result,
+      flagged: reduced.flagged.has(question.id),
+      timestamp: Date.now(),
+    });
+
+    set({
+      ...reduced,
+      responses: {
+        ...reduced.responses,
+        [question.id]: attempt,
+      },
+    });
+
+    await upsertAttemptRecord(attempt);
+  },
+  flag: async () => {
+    const state = get();
+    const question = getCurrentQuestion(state);
+    if (!state.session || !question || state.status !== "active") {
+      return;
+    }
+
+    const reduced = reduceSessionState(state, {
+      type: "FLAG",
+      question_id: question.id,
+    });
+    const attempt = ensureAttempt(reduced, question, {
+      flagged: reduced.flagged.has(question.id),
+      timestamp: Date.now(),
+    });
+
+    set({
+      ...reduced,
+      responses: {
+        ...reduced.responses,
+        [question.id]: attempt,
+      },
+    });
+
+    await upsertAttemptRecord(attempt);
+  },
+  skip: async () => {
+    const state = get();
+    const question = getCurrentQuestion(state);
+    if (!state.session || !question || state.status !== "active") {
+      return;
+    }
+
+    const { nextState, committed } = commitQuestionElapsed(state);
+    const skippedState = reduceSessionState(nextState, {
+      type: "SKIP",
+      question_id: question.id,
+    });
+    const skippedAttempt = ensureAttempt(skippedState, question, {
+      result: "skipped",
+      flagged: skippedState.flagged.has(question.id),
+      timestamp: Date.now(),
+    });
+
+    let finalState: SessionEngineState = {
+      ...skippedState,
+      responses: {
+        ...skippedState.responses,
+        [question.id]: skippedAttempt,
+      },
+      questionElapsed: 0,
+    };
+
+    if (finalState.currentIndex < finalState.questions.length - 1) {
+      finalState = reduceSessionState(finalState, {
+        type: "NAV",
+        direction: "next",
+      });
+    }
+
+    set(finalState);
+
+    if (committed) {
+      await upsertAttemptRecord(committed);
+    }
+    await upsertAttemptRecord(skippedAttempt);
+  },
+  excludeCurrentQuestion: async (allQuestions?: Question[]) => {
+    const state = get();
+    const question = getCurrentQuestion(state);
+    if (!state.session || !question || state.status !== "active") {
+      return;
+    }
+
+    const idsToExclude = [question.id];
+    if (allQuestions) {
+      const analysis = analyseNsaaDuplicates(allQuestions);
+      for (const pair of analysis.excludedPairs) {
+        if (pair.engaaQuestion.id === question.id) {
+          idsToExclude.push(pair.nsaaQuestion.id);
+        } else if (pair.nsaaQuestion.id === question.id) {
+          idsToExclude.push(pair.engaaQuestion.id);
+        }
+      }
+    }
+
+    await Promise.all(idsToExclude.map((id) => excludeQuestionInDb(id)));
+    // Sync the in-memory exclusion store, or the practice-setup page keeps
+    // offering the excluded question until a full reload.
+    await refreshExcludedQuestionsStore();
+
+    // Re-read after the awaits: a mark/flag/tick that landed while the DB
+    // writes were in flight must not be clobbered by the stale snapshot.
+    const latest = get();
+    let nextState: SessionEngineState = latest;
+    for (const id of idsToExclude) {
+      nextState = removeQuestionFromState(nextState, id);
+    }
+    set({ ...latest, ...nextState });
+
+    await updateSessionQuestionIds(
+      state.session.id,
+      nextState.questions.map((candidate) => candidate.id),
+    );
+
+    if (nextState.questions.length === 0) {
+      await get().submit();
+    }
+  },
+  nav: async (direction: "next" | "prev") => {
+    const state = get();
+    if (state.status !== "active") {
+      return;
+    }
+
+    const { nextState, committed } = commitQuestionElapsed(state);
+    const navigated = reduceSessionState(nextState, {
+      type: "NAV",
+      direction,
+    });
+    set(navigated);
+
+    if (committed) {
+      await upsertAttemptRecord(committed);
+    }
+  },
+  jumpTo: async (index: number) => {
+    const state = get();
+    if (state.status !== "active") {
+      return;
+    }
+
+    const { nextState, committed } = commitQuestionElapsed(state);
+    const jumped = {
+      ...nextState,
+      currentIndex: Math.max(
+        0,
+        Math.min(index, nextState.questions.length - 1),
+      ),
+      questionElapsed: 0,
+    };
+    set(jumped);
+
+    if (committed) {
+      await upsertAttemptRecord(committed);
+    }
+  },
+  submit: async () => {
+    const state = get();
+    if (!state.session || (state.status !== "active" && state.status !== "reviewing")) {
+      return;
+    }
+    if (submitting) {
+      return;
+    }
+    submitting = true;
+
+    try {
+      const { nextState, committed } = commitQuestionElapsed(state);
+      const reviewing = reduceSessionState(nextState, {
+        type: "SUBMIT",
+      });
+      set(reviewing);
+
+      if (committed) {
+        await upsertAttemptRecord(committed);
+      }
+
+      const scored = scoreSession(
+        reviewing.questions,
+        reviewing.responses,
+        state.session.id,
+      );
+
+      // Persist the durable source of truth first, then derive stats from it.
+      await saveSessionAttempts(state.session.id, scored.attempts);
+      await markSessionCompleted(state.session.id);
+
+      // Stats are recomputable from attempts, so a failure here must not block
+      // completion — log and move on; the next recompute will self-heal.
+      try {
+        await recomputeAllStats();
+      } catch (error) {
+        console.error("Failed to recompute stats after submit", error);
+      }
+
+      const completedSession = await getSessionById(state.session.id);
+      set({
+        ...reviewing,
+        status: "completed",
+        session:
+          completedSession ??
+          {
+            ...state.session,
+            state: "completed",
+            completed_at: Date.now(),
+          },
+        responses: Object.fromEntries(
+          scored.attempts.map((attempt) => [attempt.question_id, attempt]),
+        ),
+        questionElapsed: 0,
+      });
+    } finally {
+      submitting = false;
+    }
+  },
+  quit: async () => {
+    const state = get();
+    if (!state.session) {
+      return;
+    }
+
+    await markSessionAbandoned(state.session.id);
+    const reduced = reduceSessionState(state, { type: "QUIT" });
+    set(reduced);
+  },
+  pause: async () => {
+    const state = get();
+    if (!state.session) {
+      return;
+    }
+
+    const { nextState, committed } = commitQuestionElapsed(state);
+    set(nextState);
+
+    if (committed) {
+      await upsertAttemptRecord(committed);
+    }
+  },
+  tick: async (elapsedMs: number) => {
+    const state = get();
+    if (state.status !== "active") {
+      return;
+    }
+
+    const reduced = reduceSessionState(state, {
+      type: "TICK",
+      ms: elapsedMs,
+    });
+    set(reduced);
+
+    if (reduced.status === "reviewing") {
+      await get().submit();
+    }
+  },
+  };
+});
+
+export function useSessionEngine(sessionId: string) {
+  const notFound = useSessionSlice((state) => state.notFound);
+  const status = useSessionSlice((state) => state.status);
+  const session = useSessionSlice((state) => state.session);
+  const questions = useSessionSlice((state) => state.questions);
+  const responses = useSessionSlice((state) => state.responses);
+  const currentIndex = useSessionSlice((state) => state.currentIndex);
+  const timeRemaining = useSessionSlice((state) => state.timeRemaining);
+  const flagged = useSessionSlice((state) => state.flagged);
+  const load = useSessionSlice((state) => state.load);
+  const mark = useSessionSlice((state) => state.mark);
+  const flag = useSessionSlice((state) => state.flag);
+  const skip = useSessionSlice((state) => state.skip);
+  const excludeCurrentQuestion = useSessionSlice(
+    (state) => state.excludeCurrentQuestion,
+  );
+  const nav = useSessionSlice((state) => state.nav);
+  const jumpTo = useSessionSlice((state) => state.jumpTo);
+  const submit = useSessionSlice((state) => state.submit);
+  const quit = useSessionSlice((state) => state.quit);
+  const pause = useSessionSlice((state) => state.pause);
+
+  const currentQuestion = questions[currentIndex] ?? null;
+  const currentAttemptResult = currentQuestion
+    ? responses[currentQuestion.id]?.result
+    : undefined;
+  const isFlagged = currentQuestion ? flagged.has(currentQuestion.id) : false;
+
+  useEffect(() => {
+    if (!sessionId) {
+      return;
+    }
+    void load(sessionId);
+  }, [load, sessionId]);
+
+  useEffect(() => {
+    if (status !== "active") {
+      return;
+    }
+
+    const ticker = createSessionTicker((elapsed) => {
+      void useSessionSlice.getState().tick(elapsed);
+    });
+    ticker.start();
+    return () => {
+      ticker.stop();
+    };
+  }, [session?.id, status]);
+
+  return useMemo(
+    () => ({
+      notFound,
+      status,
+      session,
+      currentQuestion,
+      currentIndex,
+      totalCount: questions.length,
+      timeRemaining,
+      currentAttemptResult,
+      isFlagged,
+      load,
+      mark,
+      flag,
+      skip,
+      excludeCurrentQuestion: (allQuestions?: Question[]) =>
+        excludeCurrentQuestion(allQuestions),
+      nav,
+      jumpTo,
+      submit,
+      quit,
+      pause,
+      responses,
+      questions,
+    }),
+    [
+      notFound,
+      currentAttemptResult,
+      currentIndex,
+      currentQuestion,
+      flag,
+      excludeCurrentQuestion,
+      isFlagged,
+      load,
+      mark,
+      nav,
+      jumpTo,
+      questions,
+      responses,
+      session,
+      skip,
+      status,
+      submit,
+      quit,
+      pause,
+      timeRemaining,
+    ],
+  );
+}

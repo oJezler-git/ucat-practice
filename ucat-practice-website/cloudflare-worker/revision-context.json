@@ -1,0 +1,18 @@
+{
+  "dm/overview": {
+    "title": "Decision Making Overview",
+    "content": "## DM.1 Separate validity from truth\n\nIn Decision Making, a conclusion can be valid even when the real-world claim feels odd. Follow the stated rules, not your outside knowledge.\n\n<Trap title=\"Common trap\">\n  Do not add hidden assumptions to make an argument feel complete. If a conclusion needs an unstated bridge, it is weaker than it looks.\n</Trap>\n\n## DM.2 Draw the structure\n\nFor syllogisms and Venn diagrams, a quick sketch often beats mental juggling. Use symbols for groups, arrows for conditionals, and crossings for exclusions.\n\n<PracticeLink topic=\"DM1. Logic and arguments\">Find DM questions</PracticeLink>"
+  },
+  "qr/overview": {
+    "title": "Quantitative Reasoning Overview",
+    "content": "## QR.1 Estimate before calculating\n\nBefore reaching for exact arithmetic, decide the scale of the answer. Estimation removes impossible options and catches calculator slips.\n\n<Shortcut title=\"Option-led arithmetic\">\n  When answer choices are spread out, round first. When choices are close, calculate exactly only after you know the needed expression.\n</Shortcut>\n\n## QR.2 Units are part of the calculation\n\nWrite the unit change into the setup. Per hour, per patient, per cent, and ratio language are where many QR mistakes hide.\n\n<PracticeLink topic=\"QR1. Arithmetic and rates\">Find QR questions</PracticeLink>"
+  },
+  "sjt/overview": {
+    "title": "Situational Judgement Overview",
+    "content": "## SJT.1 Patient safety comes first\n\nStrong answers usually protect patients, escalate serious concerns, communicate honestly, and stay within professional boundaries.\n\n<Tip title=\"Rank the principle\">\n  Ask what value is being tested before judging the action: safety, confidentiality, teamwork, honesty, or accountability.\n</Tip>\n\n## SJT.2 Avoid extremes unless risk is high\n\nIgnoring a concern is usually weak. Overreacting without gathering facts can also be weak. The best response often acts promptly while keeping proportion.\n\n<PracticeLink topic=\"SJT1. Professional judgement\">Find SJT questions</PracticeLink>"
+  },
+  "vr/overview": {
+    "title": "Verbal Reasoning Overview",
+    "content": "## VR.1 Read for the task\n\nVerbal Reasoning rewards controlled reading more than perfect memory. Start by identifying the question type, then scan the passage for the narrow piece of evidence that can settle it.\n\n<Tip title=\"Timing rhythm\">\n  If a question needs a full reread, mark your best answer and move. The UCAT is a speeded test, so protecting the next passage matters.\n</Tip>\n\n## VR.2 True, false, cannot tell\n\nTreat \"cannot tell\" as a strict evidence rule. If the passage supports a statement only by assumption, it is not proven.\n\n<WorkedExample title=\"Evidence check\">\n  A passage says a clinic opened in 2019 and expanded in 2022. The claim \"the clinic was successful in 2020\" may sound plausible, but it is not directly supported.\n</WorkedExample>\n\n<PracticeLink topic=\"VR1. Passage comprehension\">Find VR questions</PracticeLink>"
+  }
+}

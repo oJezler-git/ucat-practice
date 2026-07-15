@@ -1,0 +1,115 @@
+import { DEFAULT_PROMPT_TEMPLATE } from "../lib/askClaude";
+import type { Subject } from "../lib/subjects";
+
+export type ShortcutAction =
+  | "revealCorrect"
+  | "incorrect"
+  | "prev"
+  | "next"
+  | "flag"
+  | "skip";
+
+export type ShortcutMap = Record<ShortcutAction, string>;
+
+export type AutoExcludeOn = "any" | "attempted" | "correct";
+
+export type ClaudeMode = "auto" | "extension" | "manual";
+
+export interface UserSettings {
+  defaultMode: "timed" | "untimed" | "topic" | "mixed";
+  defaultQuestionCount: number;
+  timedSecondsPerQ: number;
+  examMode: boolean;
+  showKeyboardHints: boolean;
+  autoAdvance: boolean;
+  autoAdvanceDelayMs: number;
+  fullscreenOnStart: boolean;
+  fontPreset: "academic" | "premium" | "readable" | "modern" | "technical" | "inter" | "monospace";
+  theme: "auto" | "dark" | "light";
+  colorTheme: "amber" | "rose" | "emerald" | "teal" | "azure" | "indigo";
+  skin: "skeuo" | "plain";
+  fontSize: "sm" | "md" | "lg";
+  shortcuts: ShortcutMap;
+  autoExclude: boolean;
+  autoExcludeOn: AutoExcludeOn;
+  claudeMode: ClaudeMode;
+  claudeOnboarded: boolean;
+  claudePromptTemplate: string;
+  enabledSubjects: Subject[];
+}
+
+export const DEFAULT_SHORTCUTS: ShortcutMap = {
+  revealCorrect: "Space",
+  incorrect: "n",
+  prev: "ArrowLeft",
+  next: "ArrowRight",
+  flag: "f",
+  skip: "s",
+};
+
+export const DEFAULT_SETTINGS: UserSettings = {
+  defaultMode: "untimed",
+  defaultQuestionCount: 27,
+  timedSecondsPerQ: 90,
+  examMode: true,
+  showKeyboardHints: true,
+  autoAdvance: true,
+  autoAdvanceDelayMs: 600,
+  fullscreenOnStart: true,
+  fontPreset: "academic",
+  theme: "auto",
+  colorTheme: "amber",
+  skin: "skeuo",
+  fontSize: "md",
+  shortcuts: DEFAULT_SHORTCUTS,
+  autoExclude: false,
+  autoExcludeOn: "attempted",
+  claudeMode: "auto",
+  claudeOnboarded: false,
+  claudePromptTemplate: DEFAULT_PROMPT_TEMPLATE,
+  enabledSubjects: ["vr", "dm", "qr", "sjt"],
+};
+
+export function normalizeShortcutKey(key: string): string | null {
+  if (!key) {
+    return null;
+  }
+
+  if (key === " " || key === "Spacebar") {
+    return "Space";
+  }
+
+  if (key.length === 1) {
+    return key.toLowerCase();
+  }
+
+  const allowedNamedKeys = new Set([
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "Enter",
+    "Escape",
+    "Tab",
+    "Backspace",
+  ]);
+
+  return allowedNamedKeys.has(key) ? key : null;
+}
+
+export function formatShortcutKey(key: string): string {
+  switch (key) {
+    case "Space":
+      return "Space";
+    case "ArrowLeft":
+      return "Left";
+    case "ArrowRight":
+      return "Right";
+    case "ArrowUp":
+      return "Up";
+    case "ArrowDown":
+      return "Down";
+    default:
+      return key.length === 1 ? key.toUpperCase() : key;
+  }
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101412" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // Resolve the theme before first paint so system-light users don't
+      // flash the dark shell while React hydrates.
+      (function () {
+        try {
+          var stored = JSON.parse(localStorage.getItem("ucat-settings"));
+          var theme =
+            stored && stored.state && stored.state.settings
+              ? stored.state.settings.theme
+              : undefined;
+          var light =
+            theme === "light" ||
+            ((theme === "auto" || theme === undefined) &&
+              window.matchMedia("(prefers-color-scheme: light)").matches);
+          if (light) document.documentElement.dataset.theme = "light";
+        } catch (e) {
+          /* fall through to the dark default */
+        }
+      })();
+    </script>
+    <meta
+      name="description"
+      content="Practice UCAT-style questions with timed sessions, topic drills, and progress tracking."
+    />
+    <meta name="apple-mobile-web-app-title" content="UCAT Practice" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta property="og:title" content="UCAT Practice" />
+    <meta
+      property="og:description"
+      content="Practice UCAT-style questions with timed sessions, topic drills, and progress tracking."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/icon-512.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Caveat:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+    />
+    <title>UCAT Practice</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

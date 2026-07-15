@@ -1,0 +1,448 @@
+/* --- Drawing / annotation layer --- */
+
+.drawing-svg {
+  position: absolute;
+  inset: 3px;
+  z-index: 3;
+  pointer-events: none;
+  touch-action: none;
+  overflow: visible;
+}
+
+.drawing-svg-active {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.drawing-svg-active[data-tool="eraser"] {
+  cursor: cell;
+}
+
+.drawing-svg-active[data-tool="text"],
+.drawing-svg-active[data-tool="math"] {
+  cursor: text;
+}
+
+/* Text annotations are draggable when the text tool is active. */
+.drawing-svg-active[data-tool="text"] text[data-ann-id] {
+  cursor: grab;
+}
+
+/* Math labels are draggable when the math tool is active. */
+.drawing-svg-active[data-tool="math"] .drawing-math {
+  cursor: grab;
+}
+
+/* Hide system cursor for pen/highlighter — the SVG circle preview replaces it. */
+.drawing-svg-active[data-tool="pen"],
+.drawing-svg-active[data-tool="highlighter"] {
+  cursor: none;
+}
+
+.drawing-text {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  paint-order: stroke;
+  dominant-baseline: alphabetic;
+}
+
+.drawing-text-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: rgb(255 255 255 / 0.92);
+  border-bottom: 2px solid currentColor;
+  padding: 0 2px;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+/* --- Math (LaTeX) labels --- */
+
+.drawing-math {
+  display: inline-block;
+  user-select: none;
+}
+
+/* Rendered (committed) math labels get an opaque backing card so the scan's
+   own ink doesn't bleed through and muddy the formula. */
+.drawing-math .katex {
+  background: rgb(255 255 255 / 0.88);
+  border-radius: 0.3rem;
+  padding: 0.05rem 0.3rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.drawing-math-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  width: 100%;
+  /* The wrapper's box is sized generously so the preview has room to grow,
+     but only the input/preview themselves should be clickable — not the
+     empty space around them. */
+  pointer-events: none;
+}
+
+.drawing-math-editor .drawing-text-input,
+.drawing-math-editor .drawing-math-preview {
+  pointer-events: auto;
+}
+
+/* In the math editor, the input takes plain monospace LaTeX source rather
+   than the handwriting font used for plain-text annotations. Solid (not
+   translucent) so it stays legible over busy scan backgrounds. */
+.drawing-math-editor .drawing-text-input {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-weight: 500;
+  background: #ffffff;
+  border: 1px solid rgb(0 0 0 / 0.18);
+  border-bottom: 1px solid rgb(0 0 0 / 0.18);
+  border-radius: 0.35rem;
+  padding: 0.2em 0.45em;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.drawing-math-preview {
+  background: #ffffff;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 0.35rem;
+  padding: 0.25em 0.5em;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  overflow: visible;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.14);
+}
+
+/* --- Reopen "draw-in" replay -------------------------------------------------
+   Strokes use pathLength=1 so a normalized dasharray animates the ink on without
+   measuring path length. `backwards` fill keeps each stroke hidden until its
+   staggered turn. */
+@keyframes drawing-replay-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawing-replay-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drawing-replay-stroke {
+  stroke-dasharray: 1;
+  animation: drawing-replay-stroke var(--replay-dur, 320ms) ease-out backwards;
+  animation-delay: var(--replay-delay, 0ms);
+}
+
+.drawing-replay-fade {
+  animation: drawing-replay-fade 220ms ease-out backwards;
+  animation-delay: var(--replay-delay, 0ms);
+}
+
+/* --- Annotation toolbar --- */
+
+@keyframes annotation-toolbar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.annotation-toolbar {
+  position: fixed;
+  top: 50%;
+  left: max(0.85rem, env(safe-area-inset-left));
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.4rem;
+  border-radius: 1rem;
+  background-color: rgba(43, 55, 50, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--motion-lift-shadow);
+  /* Expo-out slide-in: smooth deceleration, no bounce. Delay lets the modal
+     backdrop settle before the toolbar draws attention. */
+  animation: annotation-toolbar-enter 340ms 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.annotation-tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.annotation-divider {
+  width: 60%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0.15rem 0;
+}
+
+.annotation-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.1rem;
+  width: 2.1rem;
+  border-radius: 0.65rem;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 160ms var(--motion-snappy), background-color 160ms ease,
+    color 160ms ease, border-color 160ms ease;
+}
+
+.annotation-tool-btn:hover:not(:disabled) {
+  background-color: var(--surface-2);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.annotation-tool-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.annotation-tool-btn-active {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.annotation-tool-btn-danger:hover:not(:disabled) {
+  color: #fda29b;
+  border-color: rgba(217, 45, 32, 0.5);
+}
+
+.annotation-tool-btn-confirm,
+.annotation-tool-btn-confirm:hover:not(:disabled) {
+  background-color: rgba(217, 45, 32, 0.85);
+  border-color: #fda29b;
+  color: #ffffff;
+}
+
+.annotation-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.3rem;
+  justify-items: center;
+}
+
+.annotation-swatch {
+  height: 1.25rem;
+  width: 1.25rem;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 160ms var(--motion-snappy), border-color 160ms ease;
+}
+
+.annotation-swatch:hover {
+  transform: scale(1.12);
+}
+
+.annotation-swatch-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.annotation-widths {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.annotation-width-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.7rem;
+  width: 1.7rem;
+  border-radius: 0.55rem;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.annotation-width-btn:hover {
+  background-color: var(--surface-2);
+}
+
+.annotation-width-btn-active {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.annotation-width-dot {
+  display: block;
+  border-radius: 9999px;
+  background: var(--text-primary);
+}
+
+/* --- First-open "Tap the pen to annotate" hint --- */
+
+@keyframes annotation-hint-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.annotation-hint {
+  position: fixed;
+  left: calc(max(0.85rem, env(safe-area-inset-left)) + 3.4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 101;
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  border: none;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.6rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: annotation-hint-enter 200ms 350ms ease both;
+}
+
+/* Arrow pointing left toward the toolbar */
+.annotation-hint::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: rgba(0, 0, 0, 0.82);
+}
+
+/* --- Contextual tool hint (Shift, Enter/Esc, etc.) --- */
+
+@keyframes annotation-tool-hint-life {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  72%  { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+.annotation-tool-hint {
+  position: fixed;
+  left: calc(max(0.85rem, env(safe-area-inset-left)) + 3.4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 101;
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.6rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: annotation-tool-hint-life 3500ms ease both;
+}
+
+.annotation-tool-hint::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: rgba(0, 0, 0, 0.82);
+}
+
+@media (max-width: 768px) {
+  .annotation-tool-hint { display: none; }
+}
+
+/* --- "✓" saved whisper — right-side, non-intrusive --- */
+
+@keyframes annotation-saved-fade {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  65%  { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.annotation-saved-pulse {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 200;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  /* Single keyframe owns the full lifecycle — no separate enter/exit needed. */
+  animation: annotation-saved-fade 1800ms ease both;
+}
+
+@media (max-width: 768px) {
+  /* On phones the full toolbar is too dense; expose a single pen toggle inside
+     the zoom controls instead (see .zoom-button.show-inline-on-mobile). */
+  .annotation-toolbar {
+    display: none;
+  }
+
+  .annotation-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annotation-tool-btn,
+  .annotation-swatch,
+  .annotation-width-btn {
+    transition: none;
+  }
+
+  .annotation-toolbar {
+    animation: none;
+  }
+
+  .annotation-hint {
+    animation: none;
+  }
+
+  .annotation-tool-hint {
+    animation: none;
+  }
+
+  .annotation-saved-pulse {
+    animation: none;
+  }
+}

@@ -1,0 +1,462 @@
+/*
+ * Skeuomorphic odds & ends — the last flat app-chrome surfaces.
+ *
+ * These have no dedicated design turn; they inherit the established skeuo idiom
+ * (recessed wells, raised gold/tile controls, framed panels) so the whole app
+ * reads as one system. The global app-chrome pieces (loading overlay, offline
+ * nudge, update prompt, disclaimer footer) are restyled unscoped since the
+ * entire app is skeuo now; the not-found page and keyboard-shortcut overlay get
+ * a scope hook (.sk-misc / .sk-kbd-overlay) added in their components.
+ *
+ * All values read the global :root --sk-* tokens, so light/dark flip for free.
+ */
+
+/* ---- Boot / data-prepare loading overlay ---- */
+
+.overlay-card {
+  border: 3px solid var(--sk-frame-border);
+  border-radius: 24px;
+  background: var(--sk-frame-bg);
+  box-shadow: var(--sk-frame-shadow);
+  color: var(--sk-text);
+}
+
+.overlay-card-title {
+  color: var(--sk-text);
+  font-family: var(--font-display);
+}
+
+.overlay-divider {
+  border-top: 1px solid var(--sk-hairline-light);
+}
+
+.progress-label,
+.loading-status,
+.pack-info-count {
+  color: var(--sk-muted);
+}
+
+.progress-pct {
+  color: var(--sk-accent);
+}
+
+.pack-info-name {
+  color: var(--sk-tile-text);
+}
+
+.progress-track {
+  border: none;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="light"] .progress-track {
+  background: rgba(90, 60, 20, 0.2);
+  box-shadow: inset 0 2px 4px rgba(90, 60, 20, 0.3);
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #a9781f, #e9bd63);
+}
+
+.pack-info {
+  border: none;
+  background: var(--sk-well-bg);
+  box-shadow: var(--sk-well-shadow);
+}
+
+/* ---- Offline download nudge ---- */
+
+.offline-nudge {
+  border: none;
+  background: rgba(233, 189, 99, 0.06);
+  box-shadow: 0 0 0 1.5px rgba(233, 189, 99, 0.3), inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.offline-nudge__title {
+  color: var(--sk-accent);
+}
+
+.offline-nudge__desc {
+  color: var(--sk-muted);
+}
+
+.offline-nudge__cta {
+  border: none;
+  color: var(--sk-tile-text);
+  background: var(--sk-tile-bg);
+  box-shadow: var(--sk-tile-shadow);
+}
+
+.offline-nudge__cta:hover {
+  background: var(--sk-tile-bg);
+  filter: brightness(1.08);
+}
+
+.offline-nudge__dismiss {
+  color: var(--sk-muted);
+}
+
+.offline-nudge__dismiss:hover {
+  color: var(--sk-text);
+}
+
+.offline-section--highlight {
+  background: rgba(233, 189, 99, 0.06);
+  box-shadow: 0 0 0 1.5px rgba(233, 189, 99, 0.35) !important;
+}
+
+/* ---- Update / offline-ready prompt (floating) ---- */
+
+.update-prompt {
+  border: 3px solid var(--sk-frame-border);
+  background: var(--sk-frame-bg);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.update-prompt__message {
+  color: var(--sk-text);
+}
+
+.update-prompt__reload {
+  border: none;
+  color: var(--sk-cta-text);
+  background: var(--sk-cta-bg);
+  box-shadow: var(--sk-cta-shadow);
+  font-weight: 700;
+}
+
+.update-prompt__reload:hover {
+  background: var(--sk-cta-bg);
+  filter: brightness(1.05);
+}
+
+.update-prompt__close {
+  color: var(--sk-muted);
+}
+
+.update-prompt__close:hover {
+  color: var(--sk-text);
+}
+
+/* ---- Disclaimer footer ---- */
+
+.page-footer {
+  border-top: 1px solid var(--sk-hairline-light);
+  color: var(--sk-muted);
+}
+
+.page-footer-link {
+  color: var(--sk-accent);
+}
+
+.page-footer-link:hover {
+  color: var(--sk-text);
+}
+
+.page-footer-close:hover {
+  color: var(--sk-accent);
+}
+
+/* ---- Global scrollbars ---- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #a9781f rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="light"] * {
+  scrollbar-color: #b8863a rgba(90, 60, 20, 0.12);
+}
+
+::-webkit-scrollbar {
+  width: 13px;
+  height: 13px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.55);
+  border-radius: 8px;
+}
+
+:root[data-theme="light"] ::-webkit-scrollbar-track {
+  background: rgba(90, 60, 20, 0.1);
+  box-shadow: inset 0 0 4px rgba(90, 60, 20, 0.25);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 8px;
+  background-color: #a9781f;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #c9922f;
+}
+
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background-color: #c07f33;
+}
+
+:root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background-color: #b8692a;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---- Keyboard-shortcut overlay (scoped: .sk-kbd-overlay on the card) ---- */
+
+.sk-kbd-overlay {
+  --color-primary: var(--sk-text);
+  --color-secondary: var(--sk-tile-text);
+  --color-muted: var(--sk-muted);
+  --color-subtle: var(--sk-hairline-light);
+  border: 3px solid var(--sk-frame-border) !important;
+  border-radius: 22px !important;
+  background: var(--sk-frame-bg) !important;
+  box-shadow: var(--sk-frame-shadow) !important;
+  color: var(--sk-text);
+}
+
+.sk-kbd-overlay h2 {
+  color: var(--sk-text);
+  font-family: var(--font-display);
+}
+
+.sk-kbd-overlay kbd {
+  border: none !important;
+  color: var(--sk-tile-text) !important;
+  background: var(--sk-tile-bg) !important;
+  box-shadow: var(--sk-tile-shadow);
+  font-family: var(--font-mono);
+}
+
+/* ---- Not-found page (scoped: .sk-misc on the section) ---- */
+
+.sk-misc {
+  --text-primary: var(--sk-text);
+  --text-secondary: var(--sk-tile-text);
+  --text-muted: var(--sk-muted);
+}
+
+.sk-misc .sk-frame {
+  color: var(--sk-text);
+}
+
+.sk-misc h1 {
+  font-family: var(--font-display);
+  color: var(--sk-text);
+  text-shadow: var(--sk-title-shadow);
+}
+
+.sk-misc .btn-primary {
+  border: none;
+  color: var(--sk-cta-text);
+  background: var(--sk-cta-bg);
+  box-shadow: var(--sk-cta-shadow);
+  font-weight: 700;
+}
+
+/* ---- 404 "Escape the 404" mini-game ---- */
+
+.sk-misc .ng-frame {
+  padding: 26px clamp(20px, 4vw, 32px) 22px;
+}
+
+.ng-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+.ng-head .ng-home {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ng-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sk-accent);
+  margin: 0 0 6px;
+}
+
+.sk-misc .ng-title {
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+  margin: 0 0 8px;
+}
+
+.ng-sub {
+  color: var(--sk-muted);
+  max-width: 30rem;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.ng-sub strong {
+  color: var(--sk-accent);
+  font-weight: 700;
+}
+
+/* Game switcher pills */
+.ng-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.ng-tab {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sk-muted);
+  background: var(--sk-pill-bg);
+  box-shadow: var(--sk-pill-shadow);
+  cursor: pointer;
+}
+
+.ng-tab:hover {
+  color: var(--sk-text);
+}
+
+.ng-tab--on {
+  color: var(--sk-cta-text);
+  background: var(--sk-cta-bg);
+  box-shadow: var(--sk-cta-shadow);
+}
+
+/* HUD strip above the well */
+.ng-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 10px;
+  padding: 0 2px;
+  font-size: 0.85rem;
+  color: var(--sk-muted);
+}
+
+.ng-hud__attempts b {
+  color: var(--sk-text);
+}
+
+.ng-hud__tip {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.ng-hud__replay {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 14px;
+  color: var(--sk-cta-text);
+  background: var(--sk-cta-bg);
+  box-shadow: var(--sk-cta-shadow);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.ng-hud__replay:hover {
+  filter: brightness(1.06);
+}
+
+/* The recessed playfield well — fills the frame; the canvas is a fixed-height
+ * screen and just gets wider (more play area) as the frame grows. */
+.ng-well {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sk-well-bg);
+  box-shadow: var(--sk-well-shadow);
+  line-height: 0;
+}
+
+.ng-canvas {
+  display: block;
+  width: 100%;
+  height: 400px;
+  touch-action: none; /* let pointer drags aim instead of scrolling */
+  cursor: grab;
+}
+
+.ng-canvas:active {
+  cursor: grabbing;
+}
+
+/* Win banner floats over the well */
+.ng-win {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 22px;
+  border-radius: 14px;
+  background: var(--sk-frame-bg);
+  border: 2px solid var(--sk-frame-border);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  line-height: 1.35;
+  animation: ng-pop 360ms var(--motion-smooth, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+}
+
+.ng-win__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--sk-accent);
+}
+
+.ng-win__sub {
+  font-size: 0.82rem;
+  color: var(--sk-muted);
+}
+
+@keyframes ng-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.ng-home--ready {
+  animation: ng-home-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes ng-home-glow {
+  0%,
+  100% {
+    box-shadow: var(--sk-cta-shadow);
+  }
+  50% {
+    box-shadow: var(--sk-cta-shadow), 0 0 18px 2px var(--sk-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ng-win,
+  .ng-home--ready {
+    animation: none;
+  }
+}
